@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Contas Fixas">
+<title>Contas Fixas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --border: rgba(0,0,0,0.08);
+  --text: #1A1A1A;
+  --muted: #888;
+  --safe: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-top, 20px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+.app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+
+/* TAB COLORS */
+.tab-pix      { --c: #1A5C3A; --cl: #E8F5EE; --cb: #A8DDB8; --ct: #1A5C3A; }
+.tab-cartao   { --c: #1A3A7A; --cl: #E8EEFA; --cb: #A8C0E8; --ct: #1A3A7A; }
+.tab-pj       { --c: #7A3A1A; --cl: #FAF0E8; --cb: #E8C0A8; --ct: #7A3A1A; }
+.tab-invest   { --c: #5A1A7A; --cl: #F0E8FA; --cb: #C8A8E8; --ct: #5A1A7A; }
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: var(--top) 20px 0;
+  position: sticky; top: 0; z-index: 10;
+}
+.header-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 10px; }
+.app-name { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+.month-nav { display: flex; align-items: center; gap: 6px; }
+.mnav-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; color: var(--muted);
+}
+.mnav-btn:active { opacity: .6; }
+.month-lbl { font-size: 14px; font-weight: 500; min-width: 90px; text-align: center; }
+
+/* TABS */
+.tabs { display: flex; border-top: 1px solid var(--border); }
+.tab {
+  flex: 1; padding: 10px 4px; text-align: center;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s; letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.tab.active { color: var(--c); border-bottom-color: var(--c); }
+.tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 4px; vertical-align: 1px; opacity: .7; }
+
+/* SUMMARY */
+.summary-bar {
+  background: var(--surface);
+  padding: 10px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.pills { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.pill {
+  background: var(--cl); border-radius: 10px; padding: 9px 8px; text-align: center;
+  border: 1px solid var(--cb);
+}
+.pill-val { font-size: 13px; font-weight: 600; color: var(--ct); }
+.pill-lbl { font-size: 9px; color: var(--ct); opacity: .7; margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* LIST */
+.list { flex: 1; padding: 8px 16px; padding-bottom: calc(80px + var(--safe)); }
+.section-hd {
+  font-size: 10px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .7px;
+  padding: 10px 4px 6px;
+}
+.item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+}
+.item:active { opacity: .75; }
+.item.paid { background: var(--cl); border-color: var(--cb); }
+
+.check {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid #CCC; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all .15s;
+}
+.item.paid .check { background: var(--c); border-color: var(--c); color: #fff; }
+
+.item-body { flex: 1; min-width: 0; }
+.item-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item.paid .item-name { color: var(--ct); }
+.item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.item-right { flex-shrink: 0; text-align: right; }
+.item-val { font-size: 15px; font-weight: 600; }
+.item.paid .item-val { color: var(--ct); }
+.item-venc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* FAB */
+.fab {
+  position: fixed; bottom: calc(24px + var(--safe)); right: 20px;
+  width: 54px; height: 54px; border-radius: 27px;
+  background: var(--c, #1A5C3A); color: #fff;
+  border: none; font-size: 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2); z-index: 20;
+  transition: background .2s;
+}
+.fab:active { transform: scale(.94); }
+
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-icon { font-size: 44px; margin-bottom: 12px; }
+.empty p { font-size: 15px; line-height: 1.5; }
+
+/* OVERLAY */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); z-index: 50;
+  align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.sheet {
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 0 20px 20px; width: 100%; max-width: 480px;
+  padding-bottom: calc(20px + var(--safe));
+  max-height: 92vh; overflow-y: auto;
+}
+.drag { width: 40px; height: 4px; background: #DDD; border-radius: 2px; margin: 14px auto 18px; }
+.sheet-title { font-size: 17px; font-weight: 600; margin-bottom: 18px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.field input, .field select {
+  font-size: 16px; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text);
+  font-family: 'DM Sans', sans-serif; width: 100%;
+  -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { outline: 2px solid #1A5C3A; border-color: transparent; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Payment type selector */
+.tipo-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+.tipo-opt {
+  padding: 12px; border-radius: 10px; text-align: center;
+  border: 1.5px solid var(--border); background: var(--bg);
+  cursor: pointer; transition: all .15s;
+  font-size: 13px; font-weight: 500;
+}
+.tipo-opt:active { opacity: .7; }
+.tipo-opt.sel-pix     { background: #E8F5EE; border-color: #A8DDB8; color: #1A5C3A; }
+.tipo-opt.sel-cartao  { background: #E8EEFA; border-color: #A8C0E8; color: #1A3A7A; }
+.tipo-opt.sel-pj      { background: #FAF0E8; border-color: #E8C0A8; color: #7A3A1A; }
+.tipo-opt.sel-invest  { background: #F0E8FA; border-color: #C8A8E8; color: #5A1A7A; }
+.tipo-icon { font-size: 20px; margin-bottom: 4px; }
+
+.btn-row { display: flex; gap: 8px; margin-top: 6px; }
+.btn {
+  flex: 1; padding: 13px; border-radius: 12px;
+  font-size: 15px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+}
+.btn:active { opacity: .7; }
+.btn.primary { background: #1A5C3A; color: #fff; border-color: #1A5C3A; }
+.btn.del { color: #C0392B; border-color: rgba(192,57,43,.2); background: #FEF5F5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <span class="app-name">Contas Fixas</span>
+      <div class="month-nav">
+        <button class="mnav-btn" onclick="changeMonth(-1)">&#8249;</button>
+        <span class="month-lbl" id="monthLbl"></span>
+        <button class="mnav-btn" onclick="changeMonth(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <div class="tab tab-pix active" onclick="setTab('pix')"><span class="tab-dot"></span>Pix</div>
+      <div class="tab tab-cartao" onclick="setTab('cartao')"><span class="tab-dot"></span>Cartão</div>
+      <div class="tab tab-pj" onclick="setTab('pj')"><span class="tab-dot"></span>PJ</div>
+      <div class="tab tab-invest" onclick="setTab('invest')"><span class="tab-dot"></span>Invest.</div>
+    </div>
+  </div>
+
+  <div class="summary-bar tab-pix" id="summaryBar">
+    <div class="pills">
+      <div class="pill"><div class="pill-val" id="sTot">R$ 0</div><div class="pill-lbl">Total</div></div>
+      <div class="pill"><div class="pill-val" id="sPago">R$ 0</div><div class="pill-lbl">Pago</div></div>
+      <div class="pill"><div class="pill-val" id="sPend">0</div><div class="pill-lbl">Pendentes</div></div>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<button class="fab tab-pix" id="fab" onclick="openAdd()" style="background:var(--c)">+</button>
+
+<div class="overlay" id="overlay" onclick="closeBg(event)">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-title" id="sheetTitle">Nova conta</div>
+
+    <div class="field"><label>Nome</label><input id="fName" placeholder="Ex: Aluguel" /></div>
+    <div class="row2">
+      <div class="field"><label>Valor (R$)</label><input id="fVal" type="number" inputmode="decimal" placeholder="0,00" /></div>
+      <div class="field"><label>Vencimento</label><input id="fDia" type="number" inputmode="numeric" min="1" max="31" placeholder="Dia" /></div>
+    </div>
+
+    <div class="field"><label>Tipo de pagamento</label>
+      <div class="tipo-grid" id="tipoGrid">
+        <div class="tipo-opt" data-tipo="pix" onclick="selectTipo('pix')"><div class="tipo-icon">💸</div>Pix</div>
+        <div class="tipo-opt" data-tipo="cartao" onclick="selectTipo('cartao')"><div class="tipo-icon">💳</div>Cartão</div>
+        <div class="tipo-opt" data-tipo="pj" onclick="selectTipo('pj')"><div class="tipo-icon">🏢</div>PJ</div>
+        <div class="tipo-opt" data-tipo="invest" onclick="selectTipo('invest')"><div class="tipo-icon">📈</div>Investimento</div>
+      </div>
+    </div>
+
+    <div class="field"><label>Categoria</label>
+      <select id="fCat">
+        <option>Moradia</option><option>Utilidades</option><option>Comunicação</option>
+        <option>Alimentação</option><option>Transporte</option><option>Saúde</option>
+        <option>Educação</option><option>Financeiro</option><option>Lazer</option><option>Outros</option>
+      </select>
+    </div>
+
+    <div class="btn-row" id="btnRow">
+      <button class="btn" onclick="closeSheet()">Cancelar</button>
+      <button class="btn primary" onclick="saveItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const TIPO_INFO = {
+  pix:    { label: 'Pix',         icon: '💸', cls: 'tab-pix' },
+  cartao: { label: 'Cartão',      icon: '💳', cls: 'tab-cartao' },
+  pj:     { label: 'PJ',          icon: '🏢', cls: 'tab-pj' },
+  invest: { label: 'Investimento', icon: '📈', cls: 'tab-invest' },
+};
+const CAT_ICON = {"Moradia":"🏠","Utilidades":"⚡","Comunicação":"📡","Alimentação":"🛒","Transporte":"🚗","Saúde":"❤️","Educação":"📚","Financeiro":"💳","Lazer":"🎮","Outros":"📌"};
+
+const now = new Date();
+let curMonth = now.getMonth(), curYear = now.getFullYear();
+let curTab = 'pix', editId = null, formTipo = 'pix';
+
+let contas = JSON.parse(localStorage.getItem('cf_contas2') || 'null') || [
+  {id:1, nome:"Aluguel",          valor:2500, dia:5,  cat:"Moradia",    tipo:"pix"},
+  {id:2, nome:"Energia Elétrica", valor:180,  dia:10, cat:"Utilidades", tipo:"pix"},
+  {id:3, nome:"Internet",         valor:120,  dia:10, cat:"Comunicação",tipo:"cartao"},
+  {id:4, nome:"Plano de Saúde",   valor:450,  dia:5,  cat:"Saúde",      tipo:"cartao"},
+  {id:5, nome:"Tesouro Direto",   valor:500,  dia:1,  cat:"Financeiro", tipo:"invest"},
+  {id:6, nome:"Fornecedor PJ",    valor:1200, dia:15, cat:"Outros",     tipo:"pj"},
+];
+let pags = JSON.parse(localStorage.getItem('cf_pags2') || '{}');
+
+function save() {
+  localStorage.setItem('cf_contas2', JSON.stringify(contas));
+  localStorage.setItem('cf_pags2', JSON.stringify(pags));
+}
+
+function key(id) { return `${curYear}-${curMonth}-${id}`; }
+function isPaid(id) { return !!pags[key(id)]; }
+
+function togglePaid(id, e) {
+  e.stopPropagation();
+  const k = key(id);
+  if (pags[k]) delete pags[k]; else pags[k] = 1;
+  save(); render();
+}
+
+function fmt(v) {
+  return 'R$\u00a0' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+
+function setTab(t) {
+  curTab = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.tab.tab-${t}`).classList.add('active');
+  // update summary bar color class
+  const sb = document.getElementById('summaryBar');
+  sb.className = 'summary-bar tab-' + t;
+  // update fab color
+  const fab = document.getElementById('fab');
+  fab.className = 'fab tab-' + t;
+  render();
+}
+
+function render() {
+  document.getElementById('monthLbl').textContent = MONTHS[curMonth].slice(0,3) + ' ' + curYear;
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  const mine = contas.filter(c => c.tipo === curTab);
+  const pending = mine.filter(c => !isPaid(c.id)).sort((a,b) => a.dia - b.dia);
+  const paid    = mine.filter(c =>  isPaid(c.id)).sort((a,b) => a.dia - b.dia);
+
+  const total = mine.reduce((s,c) => s + Number(c.valor), 0);
+  const pago  = paid.reduce((s,c) => s + Number(c.valor), 0);
+
+  document.getElementById('sTot').textContent  = fmt(total);
+  document.getElementById('sPago').textContent = fmt(pago);
+  document.getElementById('sPend').textContent = pending.length;
+
+  if (!mine.length) {
+    const ti = TIPO_INFO[curTab];
+    list.innerHTML = `<div class="empty"><div class="empty-icon">${ti.icon}</div><p>Nenhuma conta de ${ti.label} ainda.<br>Toque em + para adicionar.</p></div>`;
+    return;
+  }
+
+  function renderGroup(items, label) {
+    if (!items.length) return;
+    const hd = document.createElement('div');
+    hd.className = 'section-hd'; hd.textContent = label;
+    list.appendChild(hd);
+    items.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'item tab-' + c.tipo + (isPaid(c.id) ? ' paid' : '');
+      d.innerHTML = `
+        <div class="check" onclick="togglePaid(${c.id}, event)">${isPaid(c.id) ? '✓' : ''}</div>
+        <div class="item-body">
+          <div class="item-name">${c.nome}</div>
+          <div class="item-sub">${CAT_ICON[c.cat]||'📌'} ${c.cat}</div>
+        </div>
+        <div class="item-right">
+          <div class="item-val">${fmt(c.valor)}</div>
+          <div class="item-venc">dia ${c.dia}</div>
+        </div>`;
+      d.addEventListener('click', () => openEdit(c));
+      list.appendChild(d);
+    });
+  }
+
+  renderGroup(pending, 'Pendentes');
+  renderGroup(paid, 'Pagos este mês');
+}
+
+function changeMonth(d) {
+  curMonth += d;
+  if (curMonth > 11) { curMonth = 0; curYear++; }
+  if (curMonth < 0)  { curMonth = 11; curYear--; }
+  render();
+}
+
+function selectTipo(t) {
+  formTipo = t;
+  document.querySelectorAll('.tipo-opt').forEach(el => {
+    el.className = 'tipo-opt' + (el.dataset.tipo === t ? ' sel-' + t : '');
+  });
+}
+
+function openAdd() {
+  editId = null;
+  document.getElementById('sheetTitle').textContent = 'Nova conta';
+  document.getElementById('fName').value = '';
+  document.getElementById('fVal').value = '';
+  document.getElementById('fDia').value = '';
+  document.getElementById('fCat').value = 'Moradia';
+  selectTipo(curTab);
+  document.getElementById('btnRow').innerHTML = `
+    <button class="btn" onclick="closeSheet()">Cancelar</button>
+    <button class="btn primary" onclick="saveItem()">Salvar</button>`;
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.getElementById('fName').focus(), 150);
+}
+
+function openEdit(c) {
+  editId = c.id;
+  document.getElementById('sheetTitle').textContent = 'Editar conta';
+  document.getElementById('fName').value = c.nome;
+  document.getElementById('fVal').value = c.valor;
+  document.getElementById('fDia').value = c.dia;
+  document.getElementById('fCat').value = c.cat;
+  selectTipo(c.tipo);
+  document.getElementById('btnRow').innerHTML = `
+    <button class="btn del" onclick="deleteItem()">Excluir</button>
+    <button class="btn" onclick="closeSheet()">Cancelar</button>
+    <button class="btn primary" onclick="saveItem()">Salvar</button>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeSheet() { document.getElementById('overlay').classList.remove('open'); }
+function closeBg(e)   { if (e.target === document.getElementById('overlay')) closeSheet(); }
+
+function saveItem() {
+  const nome  = document.getElementById('fName').value.trim();
+  const valor = parseFloat(document.getElementById('fVal').value);
+  const dia   = parseInt(document.getElementById('fDia').value);
+  const cat   = document.getElementById('fCat').value;
+  const tipo  = formTipo;
+  if (!nome || isNaN(valor) || isNaN(dia)) { alert('Preencha todos os campos.'); return; }
+  if (editId) {
+    Object.assign(contas.find(c => c.id === editId), {nome, valor, dia, cat, tipo});
+  } else {
+    contas.push({id: Date.now(), nome, valor, dia, cat, tipo});
+  }
+  save(); closeSheet();
+  setTab(tipo);
+}
+
+function deleteItem() {
+  if (!confirm('Excluir "' + contas.find(c=>c.id===editId)?.nome + '"?')) return;
+  contas = contas.filter(c => c.id !== editId);
+  save(); closeSheet(); render();
+}
+
+render();
+</script>
+</body>
+</html>
